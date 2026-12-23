@@ -40,12 +40,12 @@ h1{line-height:0;justify-self:center;transform:translateY(-2px)}
 .counter{font:400 .875rem var(--mono)}
 .mast svg{width:23px;height:23px}
 #favourites[aria-pressed=true] svg,.heart[aria-pressed=true] svg{fill:var(--red);stroke:var(--red)}
-#find{overflow:clip;padding:clamp(16px,2.2vw,38px) 0 9px;border-bottom:1px solid var(--line);animation:unfold .32s cubic-bezier(.18,.76,.28,1)}
+#find{overflow:clip;padding:clamp(12px,1.6vw,28px) 0 6px;border-bottom:1px solid var(--line);animation:unfold .32s cubic-bezier(.18,.76,.28,1)}
 @keyframes unfold{from{opacity:0;transform:translateY(-10px)}}
-.search-line{display:flex;gap:20px;align-items:center;position:relative;padding:0 0 17px;border-bottom:1px solid #454543}
+.search-line{display:flex;gap:20px;align-items:center;position:relative;padding:0 0 12px;border-bottom:1px solid #454543}
 .search-line::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,var(--red),#ae2335 40%,#454543);transform:scaleX(0);transform-origin:left;transition:transform .48s cubic-bezier(.25,.75,.25,1)}
 .search-line:focus-within::after{transform:scaleX(1)}
-#query{min-width:0;flex:1;font-size:clamp(2.4rem,4.1vw,5rem);font-weight:600;line-height:1.25;letter-spacing:-.057em;outline:none;caret-color:var(--red);-webkit-appearance:none;appearance:none}
+#query{min-width:0;min-height:44px;flex:1;font-size:clamp(1.875rem,3.2vw,3.875rem);font-weight:600;line-height:1.25;letter-spacing:-.057em;outline:none;caret-color:var(--red);-webkit-appearance:none;appearance:none}
 #query::placeholder{color:#858582;opacity:1}
 #query::-webkit-search-cancel-button{display:none}
 #clear-query{flex:none;color:#bbb}
@@ -202,8 +202,8 @@ textarea{width:100%;height:92px;padding:10px;background:#1c1c1c}
   .search-trigger{width:40px;margin-left:-8px}
   .counter{font-size:.76rem}
   .search-trigger span,.search-trigger kbd,#open-filters span{display:none}
-  .search-line{gap:9px;padding-bottom:13px}
-  #query{font-size:clamp(1.65rem,7.7vw,2.3rem);min-height:44px}
+  .search-line{gap:9px;padding-bottom:9px}
+  #query{font-size:clamp(1.4375rem,6.7vw,2rem)}
   #clear-query{width:34px}
   #clear-query svg{width:21px;height:21px}
   .tag{width:103px;gap:6px}
@@ -212,7 +212,7 @@ textarea{width:100%;height:92px;padding:10px;background:#1c1c1c}
   #suggestions{gap:18px;min-height:43px;padding-top:0}
   #suggestions button{font-size:.81rem;gap:5px}
   #suggestions svg{width:10px;height:10px}
-  #find{padding:13px 0 1px}
+  #find{padding:9px 0 1px}
   nav{gap:20px}
   .toolbar{min-height:68px;gap:10px}
   nav button{font-size:.875rem;gap:3px}
