@@ -84,7 +84,7 @@ function showSpin(){
   panel.querySelectorAll('[data-shot]').forEach(b=>b.setAttribute('aria-pressed','false'))
   const frame=document.createElement('iframe')
   frame.title='Пуховик AIMA в 3D'
-  frame.src='./puffer-3d.html?v=2#'+colorKey
+  frame.src='./puffer-3d.html?v=3#'+colorKey
   frame.addEventListener('load',sendColor)
   field('.studio').append(frame)
   field('.gallery-status').textContent=frame.title
