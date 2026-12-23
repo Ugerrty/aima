@@ -39,14 +39,15 @@ function counts(){
     el.setAttribute('aria-label',(active?'Убрать из избранного — ':'В избранное — ')+byId(id).name)
   }
 }
-function matches(filters=state){
-  const q=state.query.trim().toLocaleLowerCase('ru').replaceAll('ё','е').split(/\s+/)
+const normalize = s => s.trim().toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[-–—]+/g,' ')
+function matches(filters=state,query=state.query){
+  const q=normalize(query).split(/\s+/)
   const list=products.filter(p=>
     (state.category==='all'||state.category===p.group) &&
     (!state.saved||liked.has(p.id)) &&
     (!filters.sizes.length||available(p).some(s=>filters.sizes.includes(s))) &&
     (!filters.colors.length||filters.colors.includes(p.color)) &&
-    q.every(part=>(p.name+' '+p.color+' '+p.alt).toLowerCase().replaceAll('ё','е').includes(part)))
+    q.every(part=>normalize(p.name+' '+p.color+' '+p.alt).includes(part)))
   if(filters.sort!=='default') list.sort((a,b)=>(a.price-b.price)*(filters.sort==='low'?1:-1))
   return list
 }
@@ -75,6 +76,7 @@ function render(){
   $('#empty').hidden=visible.length>0
   $('#empty p').textContent=state.saved&&!liked.size?'В избранном пока пусто':'Ничего не нашлось'
   $('#result').textContent='Найдено вещей — '+visible.length
+  if(!$('#find').hidden)updateSearch(visible.length)
   counts()
 }
 function show(kind,html){
@@ -163,33 +165,97 @@ function setGrain(value){
   $('#texture').setAttribute('aria-pressed',value)
   save('texture',value)
 }
-function toggleSearch(open){
-  $('#find').hidden=!open
-  $('#search-toggle').setAttribute('aria-expanded',open)
-  if(open)$('#query').focus()
-  else{state.query='';$('#query').value='';render();$('#search-toggle').focus()}
+const find=$('#find'), query=$('#query'), trigger=$('#search-toggle')
+const hints=$('#suggestions'), mast=$('.mast')
+const twoDigits=n=>String(n).padStart(2,'0')
+let hintsKey='', folding
+function updateSearch(n){
+  const pool=matches(state,'')
+  const size=pool.length
+  $('#hits').textContent=twoDigits(n)+' / '+twoDigits(size)
+  $('.barcode').style.setProperty('--scan',size&&n?n/size*100+'%':'3px')
+  $('#clear-query').hidden=!query.value
+  trigger.classList.toggle('has-query',!!state.query.trim())
+  const words=[...new Set(pool.map(p=>p.name.split(' ')[0].replace(/^зип-худи$/i,'Худи')))].slice(0,4)
+  const key=words.join('|')
+  if(key!==hintsKey){
+    hintsKey=key
+    hints.innerHTML=words.map(word=>`<button data-hint="${safe(word)}">${safe(word)} ${icon('arrow')}</button>`).join('')
+    hints.scrollLeft=0
+  }
+  hints.hidden=!words.length
+  for(const b of hints.children)b.setAttribute('aria-pressed',normalize(b.dataset.hint)===normalize(state.query))
 }
-$('#query').oninput=e=>{state.query=e.target.value;render()}
-$('#search-toggle').onclick=()=>toggleSearch($('#find').hidden)
-$('#clear-query').onclick=()=>toggleSearch(false)
+function setSearchAction(close){
+  if(trigger.classList.contains('closing')===close)return
+  trigger.classList.toggle('closing',close)
+  trigger.setAttribute('aria-label',close?'Закрыть поиск':'Поиск')
+  trigger.setAttribute('aria-keyshortcuts',close?'Escape':'/')
+  trigger.querySelector('span').textContent=close?'Закрыть':'Поиск'
+  trigger.querySelector('kbd').textContent=close?'Esc':'/'
+  trigger.querySelector('use').setAttribute('href',close?'#close':'#search')
+}
+function revealSearch(){
+  folding?.cancel()
+  const opening=find.hidden
+  find.hidden=false
+  find.inert=false
+  trigger.setAttribute('aria-expanded','true')
+  updateSearch(matches().length)
+  window.scrollTo(0,0)
+  setSearchAction(true)
+  query.focus({preventScroll:true})
+  if(opening&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    folding=find.animate([{height:0,paddingBlock:0},{height:find.offsetHeight+'px'}],{duration:320,easing:'cubic-bezier(.2,.8,.3,1)'})
+  }
+}
+function closeSearch(){
+  trigger.setAttribute('aria-expanded','false')
+  setSearchAction(false)
+  state.query=query.value=''
+  find.inert=true
+  render()
+  trigger.focus({preventScroll:true})
+  folding?.cancel()
+  if(find.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){find.hidden=true;return}
+  folding=find.animate([{height:find.offsetHeight+'px'},{height:0,paddingBlock:0,opacity:0}],{duration:200,easing:'ease-out'})
+  folding.onfinish=()=>{find.hidden=true}
+}
+function searchFor(value){
+  state.query=value
+  if(query.value!==value)query.value=value
+  render()
+  if(window.scrollY>0)window.scrollTo(0,0)
+}
+query.oninput=()=>searchFor(query.value)
+query.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();query.blur()}
+}
+trigger.onclick=()=>trigger.classList.contains('closing')?closeSearch():revealSearch()
+$('#clear-query').onclick=()=>{searchFor('');query.focus({preventScroll:true})}
+hints.onclick=e=>{
+  const b=e.target.closest('[data-hint]')
+  if(b)searchFor(b.getAttribute('aria-pressed')==='true'?'':b.dataset.hint)
+}
+// A scrolled-away search remains editable from the pinned magnifier.
+window.addEventListener('scroll',()=>{
+  if(!find.hidden&&!find.inert)setSearchAction(query.getBoundingClientRect().bottom>mast.offsetHeight+12)
+},{passive:true})
 $('#texture').onclick=()=>setGrain(document.documentElement.classList.contains('plain'))
-$('#favourites').onclick=()=>{state.saved=!state.saved;state.category='all';render()}
+$('#favourites').onclick=()=>{state.saved=!state.saved;state.category='all';render();window.scrollTo(0,0)}
 $('#open-filters').onclick=filters
 $('#open-bag').onclick=showBag
 $('#empty button').onclick=()=>{
   Object.assign(state,{saved:false,category:'all',sizes:[],colors:[],sort:'default'})
-  toggleSearch(false)
+  closeSearch()
+  window.scrollTo(0,0)
 }
-$('#brand').onclick=()=>{
-  const movie=$('#intro video')
-  $('#intro').showModal()
-  movie.currentTime=0;movie.play().catch(()=>$('#intro').close())
-}
-$('#intro video').onended=()=>$('#intro').close()
-$('#intro').onclick=()=>$('#intro').close()
-$('#intro').onclose=()=>$('#intro video').pause()
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!panel.open&&!$('#intro').open&&!$('#find').hidden)toggleSearch(false)
+  if(panel.open||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return
+  if(e.key==='Escape'&&!find.hidden&&!find.inert){e.preventDefault();closeSearch()}
+  if(e.key==='/'&&!e.target.closest('input,textarea,[contenteditable]')){
+    e.preventDefault();revealSearch();query.select()
+  }
 })
 panel.addEventListener('click',e=>{
   if(e.target!==panel)return
