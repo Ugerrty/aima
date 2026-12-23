@@ -6,16 +6,16 @@ const safe = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':
 const price = v => new Intl.NumberFormat('ru-RU').format(v)+' ₽'
 const photo = p => `<img draggable="false" src="./${p.id}.webp" alt="${safe(p.alt)}">`
 const available = p => Object.keys(p.stock).filter(s => p.stock[s] > 0)
-const products = inventory.filter(p=>available(p).length)
+const products = inventory.filter(p=>p.preview||available(p).length)
 const byId = id => products.find(p => p.id===id)
 const read = (key,fallback) => { try{return JSON.parse(localStorage.getItem('aima-'+key))??fallback}catch{return fallback} }
 function save(key,value){ try{ localStorage.setItem('aima-'+key,JSON.stringify(value)) }catch{} }
 const liked = new Set(read('liked',[]).filter(byId))
-let cart = read('cart',[]).filter(x=>byId(x.id)?.stock[x.size]>0 && x.qty>0)
+let cart = read('cart',[]).filter(x=>!byId(x.id)?.preview && byId(x.id)?.stock[x.size]>0 && x.qty>0)
 cart.forEach(row=>row.qty=Math.min(row.qty,byId(row.id).stock[row.size]))
 const state={category:'all',saved:false,query:'',sizes:[],colors:[],sort:'default'}
 const ordering={default:'По умолчанию',low:'Сначала дешевле',high:'Сначала дороже'}
-const colours=[...new Set(products.map(p=>p.color))]
+const colours=[...new Set(products.flatMap(p=>p.tones?.map(t=>t.name)??[p.color]))]
 const sizes=[...new Set(products.flatMap(available))]
 const panel=$('#panel')
 const closeBtn=`<button class="icon-btn" data-action="close" aria-label="Закрыть">${icon('close')}</button>`
@@ -40,15 +40,19 @@ function counts(){
   }
 }
 const normalize = s => s.trim().toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[-–—]+/g,' ')
+const toneChoices=(p,filters=state,query=state.query)=>{
+  const words=normalize(query).split(/\s+/)
+  return (p.tones||[{name:p.color}]).filter(t=>
+    (!filters.colors.length||filters.colors.includes(t.name)) &&
+    words.every(word=>normalize([p.name,p.alt,t.name,t.alias||''].join(' ')).includes(word)))
+}
 function matches(filters=state,query=state.query){
-  const q=normalize(query).split(/\s+/)
   const list=products.filter(p=>
     (state.category==='all'||state.category===p.group) &&
     (!state.saved||liked.has(p.id)) &&
     (!filters.sizes.length||available(p).some(s=>filters.sizes.includes(s))) &&
-    (!filters.colors.length||filters.colors.includes(p.color)) &&
-    q.every(part=>normalize(p.name+' '+p.color+' '+p.alt).includes(part)))
-  if(filters.sort!=='default') list.sort((a,b)=>(a.price-b.price)*(filters.sort==='low'?1:-1))
+    toneChoices(p,filters,query).length)
+  if(filters.sort!=='default') list.sort((a,b)=>Number(!!a.preview)-Number(!!b.preview) || (a.price-b.price)*(filters.sort==='low'?1:-1))
   return list
 }
 function fav(p){
@@ -65,7 +69,7 @@ function render(){
   const active=$('#active-filters')
   active.hidden=!tags.length
   active.innerHTML=tags.map(([kind,value,label])=>`<button aria-label="Снять фильтр ${safe(label)}" data-remove="${kind}" data-value="${safe(value)}">${safe(label)} ${icon('close')}</button>`).join('')
-  $('#products').innerHTML=visible.map(p=>`<article class="card" data-product="${p.id}">
+  $('#products').innerHTML=visible.map(p=>p.preview?previewCard(p):`<article class="card" data-product="${p.id}">
     <button class="open-product" aria-label="${safe(p.name)}, ${price(p.price)}" data-open="${p.id}">
       <span class="photo">${photo(p)}</span>
       <span class="meta"><span class="name">${safe(p.name)}</span><span class="price">${price(p.price)}</span></span>
@@ -89,6 +93,7 @@ function show(kind,html){
 }
 function showItem(id,quick=false){
   const p=byId(id)
+  if(p.preview){showPuffer();return}
   currentId=id
   const opts=available(p)
   selectedSize=opts.length===1?opts[0]:(opts.find(s=>state.sizes.includes(s))||'')
@@ -331,4 +336,7 @@ function noise(){
   g.putImageData(data,0,0)
   document.documentElement.style.setProperty('--grain','url('+c.toDataURL()+')')
 }
-noise();setGrain(read('texture',true));setLayout(read('layout','compact'));render()
+document.addEventListener('DOMContentLoaded',()=>{
+  noise();setGrain(read('texture',true));setLayout(read('layout','compact'));render()
+  openLinkedPuffer()
+})
