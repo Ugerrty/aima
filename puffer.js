@@ -2,10 +2,9 @@
 // A preview is one garment. It has no price, SKUs or purchasable sizes yet.
 const coat=byId('puffer')
 const views=[
-  ['low','Нижний ракурс'], ['front','Спереди'], ['angle','В три четверти'],
-  ['detail','Застёжка крупным планом'], ['back','Сзади'],
-  ['collar','Воротник и капюшон'], ['pocket','Карман и пояс']
+  ['front','Спереди'], ['low','Нижний ракурс'], ['detail','Застёжка крупным планом']
 ]
+const coverFor=key=>'./puffer-'+key+'.webp?v=5'
 let colorKey='black', shotIndex=0, spinning=false
 function toneNow(){
   return coat.tones.find(t=>t.key===colorKey)
@@ -21,7 +20,7 @@ function previewCard(p){
   const tone=toneNow()
   return `<article class="card jacket" data-product="puffer">
     <button class="open-product" data-open="puffer" aria-label="Пуховик AIMA, ${tone.name}. Цена и размеры уточняются">
-      <span class="photo"><img src="./puffer-${tone.key}.webp" alt="${tone.name} пуховик AIMA" width="600" height="750" fetchpriority="high" draggable="false"></span>
+      <span class="photo"><img src="${coverFor(tone.key)}" alt="${tone.name} пуховик AIMA" fetchpriority="high" draggable="false"></span>
       <span class="meta"><span class="name">Пуховик AIMA</span><span class="pending">Цена уточняется</span></span>
     </button>
     ${fav(p)}
@@ -29,7 +28,7 @@ function previewCard(p){
     ${swatches(p,tone.key,true)}
   </article>`
 }
-const urlFor=(i)=>'./puffer-'+colorKey+'-'+views[i][0]+'.webp'
+const urlFor=i=>'./puffer-'+colorKey+'-'+views[i][0]+'.webp'+(views[i][0]==='front'?'?v=5':'')
 const field=s=>panel.querySelector(s)
 function tagRoute(){
   history.replaceState(null,'','#puffer'+(colorKey==='ivory'?'-ivory':''))
@@ -39,13 +38,13 @@ function updateTone(){
   document.querySelectorAll('[data-tone]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tone===colorKey))
   if(card){
     const image=card.querySelector('img')
-    image.src='./puffer-'+colorKey+'.webp'
+    image.src=coverFor(colorKey)
     image.alt=tone.name+' пуховик AIMA'
     card.querySelector('[data-open]').setAttribute('aria-label','Пуховик AIMA, '+tone.name+'. Цена и размеры уточняются')
   }
   if(!panel.open||!field('.studio'))return
   tagRoute()
-  field('.strip').innerHTML=views.map((v,i)=>`<button data-shot="${i}" aria-label="${v[1]}"><img src="${urlFor(i)}" alt="" draggable="false"></button>`).join('')
+  field('.strip').innerHTML=views.map((v,i)=>`<button data-shot="${i}" data-view="${v[0]}" aria-label="${v[1]}"><img src="${urlFor(i)}" alt="" draggable="false"></button>`).join('')
   if(spinning)sendColor()
   else showPhoto(shotIndex)
 }
@@ -65,6 +64,7 @@ function showPhoto(index){
   const label=toneNow().name+' пуховик AIMA. '+views[shotIndex][1]
   field('iframe')?.remove()
   field('.studio').classList.remove('orbit')
+  field('.studio').classList.toggle('frontal',views[shotIndex][0]==='front')
   field('.still').hidden=false
   resetZoom()
   const image=field('.still img')
@@ -84,7 +84,7 @@ function showSpin(){
   panel.querySelectorAll('[data-shot]').forEach(b=>b.setAttribute('aria-pressed','false'))
   const frame=document.createElement('iframe')
   frame.title='Пуховик AIMA в 3D'
-  frame.src='./puffer-3d.html#'+colorKey
+  frame.src='./puffer-3d.html?v=2#'+colorKey
   frame.addEventListener('load',sendColor)
   field('.studio').append(frame)
   field('.gallery-status').textContent=frame.title
@@ -117,7 +117,7 @@ function showPuffer(model=false){
       <span class="sr-only gallery-status" role="status"></span>
       <button class="spin-mode"></button>
       <p class="description">${coat.desc}</p>
-      <p class="method">3D и ИИ-визуализации по фото изделия</p>
+      <p class="method">Изображения сгенерированы по фото изделия</p>
     </div>`)
   updateTone()
   if(model)showSpin()
