@@ -44,7 +44,7 @@ const toneChoices=(p,filters=state,query=state.query)=>{
   const words=normalize(query).split(/\s+/)
   return (p.tones||[{name:p.color}]).filter(t=>
     (!filters.colors.length||filters.colors.includes(t.name)) &&
-    words.every(word=>normalize([p.name,p.alt,t.name,t.alias||''].join(' ')).includes(word)))
+    words.every(word=>normalize([p.name,p.alt,p.keywords,t.name,t.alias].join(' ')).includes(word)))
 }
 function matches(filters=state,query=state.query){
   const list=products.filter(p=>
@@ -93,7 +93,7 @@ function show(kind,html){
 }
 function showItem(id,quick=false){
   const p=byId(id)
-  if(p.preview){showPuffer();return}
+  if(p.preview){showPreview(p);return}
   currentId=id
   const opts=available(p)
   selectedSize=opts.length===1?opts[0]:(opts.find(s=>state.sizes.includes(s))||'')
@@ -181,7 +181,7 @@ function updateSearch(n){
   $('.barcode').style.setProperty('--scan',size&&n?n/size*100+'%':'3px')
   $('#clear-query').hidden=!query.value
   trigger.classList.toggle('has-query',!!state.query.trim())
-  const words=[...new Set(pool.map(p=>p.name.split(' ')[0].replace(/^зип-худи$/i,'Худи')))].slice(0,4)
+  const words=[...new Set(pool.map(p=>p.hint||p.name.split(' ')[0].replace(/^зип-худи$/i,'Худи')))].slice(0,4)
   const key=words.join('|')
   if(key!==hintsKey){
     hintsKey=key
@@ -338,5 +338,5 @@ function noise(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   noise();setGrain(read('texture',true));setLayout(read('layout','compact'));render()
-  openLinkedPuffer()
+  openLinkedPreview()
 })

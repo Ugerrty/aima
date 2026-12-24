@@ -85,6 +85,7 @@ sup{font:400 .75rem var(--mono);color:var(--sub);align-self:center;margin-top:-1
 .open-product{display:block;width:100%;text-align:left}
 .photo,.item-image,.thumb{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:var(--tile)}
 .photo{width:100%;aspect-ratio: .84}
+:is([data-product=knit],[data-product=quilt]) .photo{background:radial-gradient(ellipse at 49% 42%,#373737,#242424 57%,#171717 88%)}
 .photo img,.item-image img,.thumb img{position:absolute;width:83%;height:78%;object-fit:contain;filter:drop-shadow(0 10px 9px rgb(0 0 0 / .34));transition:transform .55s cubic-bezier(.15,.7,.3,1)}
 [data-product=trace] .photo img{width:75%}
 [data-product=ash] .photo img,[data-product=drift] .photo img{height:82%}
@@ -286,6 +287,8 @@ textarea{width:100%;height:92px;padding:10px;background:#1c1c1c}
 .tone-list button{color:#bbb;font-size:.92rem;min-height:44px;gap:11px}
 .tone-list i{width:21px;height:21px;display:block;background:#1b1b20;box-shadow:inset 0 0 0 1px #ffffff49;border-radius:50%;outline:1px solid transparent;outline-offset:3px}
 [data-tone=ivory] i{background:#eee8da}
+[data-tone=navy] i{background:#233262}
+[data-tone=pearl] i{background:#dcdcd6}
 .tone-list [aria-pressed=true]{color:var(--paper)}
 .tone-list [aria-pressed=true] i{outline-color:var(--paper)}
 .jacket .tone-list{position:absolute;bottom:3px;right:0;gap:0}
