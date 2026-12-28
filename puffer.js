@@ -10,7 +10,7 @@ for(const p of products.filter(p=>p.preview)){
 }
 const imageFor=(p,t,view='')=>'./'+p.id+'-'+t.key+(view?'-'+view:'')+'.webp'+(!view||view==='front'?'?v=5':'')
 const cardTone=(p,choices=toneChoices(p))=>choices.find(t=>t===previewColors.get(p.id))||choices[0]||p.tones[0]
-const toneLabel=(p,t)=>p.name+', '+t.name.toLowerCase()+' цвет'
+const toneLabel=(p,t)=>p.name+', '+(t.adjective||t.name.toLowerCase())+' цвет'
 const field=s=>panel.querySelector(s)
 let shotIndex=0, spinning=false
 function swatches(p,selection,choices){

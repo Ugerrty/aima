@@ -1,6 +1,10 @@
 // Демонстрационная витрина. В stock укажите доступное количество по каждому размеру.
 // Размеры с нулевым остатком скрыты. Без остатков видны только карточки preview.
 const inventory = [
+  {id:'hooded', name:'Пуховик с капюшоном', hint:'Пуховик', group:'tops', preview:true, stock:{}, views:['front','angle','detail'],
+    tones:[{key:'black',name:'Чёрный',alias:'черная black'}, {key:'graphite',name:'Графит',adjective:'графитовый',alias:'серый серая графитовый графитовая graphite gray grey'}],
+    alt:'Объёмный пуховик с капюшоном, широкой простёжкой и белой вышивкой', keywords:'куртка капюшон вышивка polo puffer hooded jacket',
+    desc:'Объёмный пуховик с широкими стёгаными секциями и глубоким капюшоном. По бокам два прорезных кармана. Рукава собраны на резинку, на груди — маленькая белая вышивка.'},
   {id:'knit', name:'Вязаное поло', hint:'Поло', group:'tops', preview:true, stock:{}, views:['front','angle','detail'],
     tones:[{key:'black',name:'Чёрный',alias:'черное black'}, {key:'navy',name:'Тёмно-синий',alias:'темно-синее синий синее navy blue'}],
     alt:'Вязаное поло с длинными рукавами и короткой молнией', keywords:'джемпер свитер косы трикотаж polo knit',
